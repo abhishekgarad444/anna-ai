@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ANNA AI — Cybersecurity Platform</title>
+<meta name="description" content="ANNA AI Cybersecurity Platform: Intelligent Security. Open Knowledge. Safer Digital World.">
+<meta name="theme-color" content="#0a0f1e">
+<link rel="manifest" href="/static/manifest.webmanifest">
+<link rel="icon" href="/static/icons/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/static/css/styles.css">
+</head>
+<body>
+<div id="app">
+  <aside id="sidebar" aria-label="Main navigation">
+    <div class="brand">
+      <svg class="brand-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l8 3v6c0 5-3.4 9.4-8 11-4.6-1.6-8-6-8-11V5l8-3z" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8.5 15.5l2.4-6 2.4 6M9.6 13h2.6" stroke="currentColor" stroke-width="1.6" fill="none"/></svg>
+      <div>
+        <div class="brand-name">ANNA <span>AI</span></div>
+        <div class="brand-tag" data-i18n="tagline">Intelligent Security. Open Knowledge. Safer Digital World.</div>
+      </div>
+    </div>
+    <nav id="main-nav"></nav>
+    <div class="sidebar-footer">
+      <button id="collapse-btn" class="btn btn-ghost" aria-label="Collapse sidebar">⇔</button>
+      <span class="version">v1.0.0 · MIT</span>
+    </div>
+  </aside>
+
+  <div id="main-wrap">
+    <header id="topbar">
+      <button id="menu-btn" class="btn btn-ghost only-mobile" aria-label="Open navigation">☰</button>
+      <h1 id="page-title">Dashboard</h1>
+      <div class="topbar-actions">
+        <label class="visually-hidden" for="lang-select">Language</label>
+        <select id="lang-select" aria-label="Language">
+          <option value="en">English</option>
+          <option value="hi">हिन्दी</option>
+        </select>
+        <button id="theme-btn" class="btn btn-ghost" aria-label="Toggle light or dark theme">◐</button>
+      </div>
+    </header>
+
+    <main id="content" tabindex="-1">
+      <!-- DASHBOARD -->
+      <section class="page" id="page-dashboard">
+        <div class="cards" id="dash-cards"></div>
+        <div class="grid-2">
+          <div class="card">
+            <h2 data-i18n="risk_distribution">Risk distribution</h2>
+            <div id="risk-chart" class="chart" role="img" aria-label="Risk distribution chart"></div>
+          </div>
+          <div class="card">
+            <h2 data-i18n="recent_activity">Recent activity</h2>
+            <div id="recent-activity"></div>
+          </div>
+        </div>
+        <div class="card">
+          <h2 data-i18n="quick_actions">Quick actions</h2>
+          <div class="quick-actions">
+            <button class="btn btn-primary" data-goto="scanner" data-i18n="qa_scan">New website scan</button>
+            <button class="btn" data-goto="ssl" data-i18n="qa_ssl">Check SSL</button>
+            <button class="btn" data-goto="headers" data-i18n="qa_headers">Check headers</button>
+            <button class="btn" data-goto="dns" data-i18n="qa_dns">Analyze DNS</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- SCANNER -->
+      <section class="page hidden" id="page-scanner">
+        <div class="card">
+          <h2 data-i18n="scanner_title">Website Security Scanner</h2>
+          <p class="muted" data-i18n="scanner_desc">Non-destructive assessment: HTTP/HTTPS behaviour, security headers, TLS certificate and (detailed profile) public DNS. Only scan websites you own or are authorized to assess.</p>
+          <form id="scan-form">
+            <label>Website URL <input type="url" id="scan-url" required placeholder="https://example.com" inputmode="url"></label>
+            <label><span data-i18n="assessment_name">Assessment name (optional)</span> <input type="text" id="scan-name" maxlength="120"></label>
+            <label><span data-i18n="scan_profile">Scan profile</span>
+              <select id="scan-profile">
+                <option value="quick">Quick Assessment</option>
+                <option value="standard" selected>Standard Assessment</option>
+                <option value="detailed">Detailed Assessment</option>
+              </select></label>
+            <label class="check"><input type="checkbox" id="scan-auth"> <span data-i18n="auth_confirm">I confirm I own this website or have explicit authorization to assess it.</span></label>
+            <label class="check"><input type="checkbox" id="scan-scope"> <span data-i18n="scope_confirm">I confirm this target is within my authorized scope.</span></label>
+            <button type="submit" class="btn btn-primary" data-i18n="run_scan">Run scan</button>
+          </form>
+          <div id="scan-progress" class="progress hidden"><div class="spinner" aria-hidden="true"></div> <span data-i18n="scanning">Scanning… real checks are being performed against the target.</span></div>
+          <div id="scan-result"></div>
+        </div>
+      </section>
+
+      <!-- SSL -->
+      <section class="page hidden" id="page-ssl">
+        <div class="card">
+          <h2>SSL/TLS Analyzer</h2>
+          <form id="ssl-form" class="inline-form">
+            <label>Host <input type="text" id="ssl-host" required placeholder="example.com"></label>
+            <button class="btn btn-primary" type="submit">Analyze</button>
+          </form>
+          <p class="muted">A valid certificate secures the connection — it does not by itself make a whole website secure.</p>
+          <div id="ssl-result"></div>
+        </div>
+      </section>
+
+      <!-- HEADERS -->
+      <section class="page hidden" id="page-headers">
+        <div class="card">
+          <h2>Security Headers Checker</h2>
+          <form id="headers-form" class="inline-form">
+            <label>URL <input type="url" id="headers-url" required placeholder="https://example.com"></label>
+            <button class="btn btn-primary" type="submit">Check</button>
+          </form>
+          <div id="headers-result"></div>
+        </div>
+      </section>
+
+      <!-- DNS -->
+      <section class="page hidden" id="page-dns">
+        <div class="card">
+          <h2>DNS Analyzer</h2>
+          <form id="dns-form" class="inline-form">
+            <label>Domain <input type="text" id="dns-domain" required placeholder="example.com"></label>
+            <button class="btn btn-primary" type="submit">Analyze</button>
+          </form>
+          <div id="dns-result"></div>
+        </div>
+      </section>
+
+      <!-- NETWORK -->
+      <section class="page hidden" id="page-network">
+        <div class="card">
+          <h2>Network Information</h2>
+          <form id="network-form" class="inline-form">
+            <label>Domain (optional) <input type="text" id="network-domain" placeholder="example.com"></label>
+            <button class="btn btn-primary" type="submit">Look up</button>
+          </form>
+          <div id="network-result"></div>
+        </div>
+      </section>
+
+      <!-- VULNERABILITIES -->
+      <section class="page hidden" id="page-vulnerabilities">
+        <div class="card">
+          <h2 data-i18n="vuln_title">Vulnerability Analyzer</h2>
+          <p class="muted">Findings from your stored scans. Select a scan to inspect its findings in detail.</p>
+          <label>Scan <select id="vuln-scan-select"></select></label>
+          <div id="vuln-result"></div>
+        </div>
+      </section>
+
+      <!-- ASSISTANT -->
+      <section class="page hidden" id="page-assistant">
+        <div class="card">
+          <h2 data-i18n="assistant_title">AI Security Assistant</h2>
+          <p class="muted" data-i18n="assistant_desc">Ask about findings, risk levels and security terms. Works offline with a built-in knowledge base; an external AI provider can be configured on the server.</p>
+          <div id="chat-log" aria-live="polite"></div>
+          <form id="chat-form" class="inline-form">
+            <label class="grow"><span class="visually-hidden">Question</span><input type="text" id="chat-input" required placeholder="e.g. What is a Content-Security-Policy?"></label>
+            <button class="btn btn-primary" type="submit" data-i18n="ask">Ask</button>
+          </form>
+        </div>
+      </section>
+
+      <!-- REPORTS -->
+      <section class="page hidden" id="page-reports">
+        <div class="card">
+          <h2>Security Reports</h2>
+          <p class="muted">Download a report (PDF, JSON or CSV) generated from a stored scan.</p>
+          <label>Scan <select id="report-scan-select"></select></label>
+          <div class="quick-actions">
+            <button class="btn btn-primary" data-report="pdf">Download PDF</button>
+            <button class="btn" data-report="json">Download JSON</button>
+            <button class="btn" data-report="csv">Download CSV</button>
+          </div>
+          <div id="report-result"></div>
+        </div>
+      </section>
+
+      <!-- HISTORY -->
+      <section class="page hidden" id="page-history">
+        <div class="card">
+          <h2>Scan History</h2>
+          <div class="inline-form">
+            <label class="grow">Search <input type="search" id="history-q" placeholder="domain or URL"></label>
+            <label>Severity <select id="history-sev"><option value="">Any</option><option>Critical</option><option>High</option><option>Medium</option><option>Low</option><option>Informational</option></select></label>
+            <button class="btn" id="history-search">Search</button>
+            <button class="btn btn-danger" id="history-clear">Clear all history</button>
+          </div>
+          <div id="history-result"></div>
+        </div>
+      </section>
+
+      <!-- LAB -->
+      <section class="page hidden" id="page-lab">
+        <div class="card">
+          <h2>Authorized Testing Lab</h2>
+          <p class="notice">All lab content is <strong>simulated / educational</strong> and is never mixed with real scan results.</p>
+          <div id="lab-result"></div>
+        </div>
+        <div class="card">
+          <h2>Guarded tool integrations</h2>
+          <div id="integrations-status"></div>
+          <h3>Nmap (safe service detection)</h3>
+          <form id="nmap-form" class="inline-form">
+            <label>Target host <input type="text" id="nmap-target" placeholder="scanme.example.com"></label>
+            <label class="check"><input type="checkbox" id="nmap-auth"> I am authorized to scan this target</label>
+            <button class="btn" type="submit">Run guarded nmap</button>
+          </form>
+          <div id="nmap-result"></div>
+          <h3>OWASP ZAP (passive connector)</h3>
+          <form id="zap-form" class="inline-form">
+            <label>Target URL <input type="url" id="zap-target" placeholder="https://example.com"></label>
+            <label class="check"><input type="checkbox" id="zap-auth"> I am authorized</label>
+            <button class="btn" type="submit">Check ZAP connector</button>
+          </form>
+          <div id="zap-result"></div>
+          <h3>Wireshark capture analysis (metadata only)</h3>
+          <form id="pcap-form" class="inline-form">
+            <label>Capture file (.pcap/.cap/.pcapng, max 25 MiB) <input type="file" id="pcap-file" accept=".pcap,.cap,.pcapng"></label>
+            <button class="btn" type="submit">Analyze capture</button>
+          </form>
+          <p class="muted">Only analyze captures you are authorized to inspect. ANNA AI shows metadata only — never credentials or message contents. No live traffic is captured.</p>
+          <div id="pcap-result"></div>
+          <h3>Metasploit (training lab concepts)</h3>
+          <form id="msf-form" class="inline-form">
+            <label class="check"><input type="checkbox" id="msf-auth"> I understand this is for isolated lab learning only</label>
+            <button class="btn" type="submit">View lab guidance</button>
+          </form>
+          <div id="msf-result"></div>
+        </div>
+      </section>
+
+      <!-- MONITORING -->
+      <section class="page hidden" id="page-monitoring">
+        <div class="card">
+          <h2>Monitoring</h2>
+          <p class="notice">Monitoring checks run when you press “Run check now” — ANNA AI does not claim continuous monitoring. Each run performs real checks and stores a timestamped result.</p>
+          <form id="mon-form">
+            <label>Asset URL <input type="url" id="mon-url" required placeholder="https://example.com"></label>
+            <fieldset>
+              <legend>Checks</legend>
+              <label class="check"><input type="checkbox" name="mon-check" value="availability" checked> Availability &amp; status</label>
+              <label class="check"><input type="checkbox" name="mon-check" value="certificate" checked> Certificate expiry</label>
+              <label class="check"><input type="checkbox" name="mon-check" value="headers"> Security headers</label>
+              <label class="check"><input type="checkbox" name="mon-check" value="dns"> DNS records</label>
+            </fieldset>
+            <label class="check"><input type="checkbox" id="mon-auth"> I own this asset or am authorized to monitor it</label>
+            <button class="btn btn-primary" type="submit">Create monitoring job</button>
+          </form>
+          <div id="mon-list"></div>
+        </div>
+      </section>
+
+      <!-- SETTINGS -->
+      <section class="page hidden" id="page-settings">
+        <div class="card">
+          <h2>Settings</h2>
+          <label>Theme
+            <select id="setting-theme"><option value="dark">Dark</option><option value="light">Light</option></select></label>
+          <label>Language
+            <select id="setting-lang"><option value="en">English</option><option value="hi">हिन्दी (Hindi)</option></select></label>
+          <p class="muted">Preferences are stored locally in your browser. Server-side limits (scan timeout, rate limit) are configured with environment variables — see INSTALLATION.md. No API keys are ever entered or stored in the frontend.</p>
+          <div id="pwa-box">
+            <h3>Install ANNA AI (PWA)</h3>
+            <p class="muted">On Android/Chrome use “Add to Home screen”. The app shell works offline; scan results are never cached by the service worker.</p>
+            <button class="btn" id="pwa-install" disabled>Install app</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ABOUT -->
+      <section class="page hidden" id="page-about">
+        <div class="card">
+          <h2>About ANNA AI</h2>
+          <p><strong>ANNA AI Cybersecurity Platform</strong> — Intelligent Security. Open Knowledge. Safer Digital World.</p>
+          <p>ANNA AI is a free, open-source (MIT) platform that helps you understand website security, inspect systems you own, identify configuration weaknesses and generate detailed security reports. Every result shown is produced by a real check — ANNA AI never displays fake scan results, fake live monitoring or invented scores.</p>
+          <p>License: MIT. See the project repository for LICENSE, SECURITY.md and third-party notices.</p>
+        </div>
+      </section>
+
+      <!-- DOCS -->
+      <section class="page hidden" id="page-docs">
+        <div class="card">
+          <h2>Documentation</h2>
+          <ul class="doc-list">
+            <li><strong>README.md</strong> — project introduction, features, installation and usage.</li>
+            <li><strong>INSTALLATION.md</strong> — Linux/PC setup, Docker, environment configuration.</li>
+            <li><strong>USER_GUIDE.md</strong> — how to use every module.</li>
+            <li><strong>API_DOCUMENTATION.md</strong> — REST API reference (also live at <code>/docs</code> on the server).</li>
+            <li><strong>ARCHITECTURE.md</strong> — design and module overview.</li>
+            <li><strong>SECURITY.md</strong> — responsible disclosure and platform safety design.</li>
+          </ul>
+          <p class="muted">These files ship with the project source in the repository root.</p>
+        </div>
+      </section>
+
+      <!-- HELP -->
+      <section class="page hidden" id="page-help">
+        <div class="card">
+          <h2>Help and Support</h2>
+          <h3>Scan blocked?</h3>
+          <p>ANNA AI blocks localhost, private IP addresses and cloud metadata addresses by design (SSRF protection). Only public targets you are authorized to assess can be scanned.</p>
+          <h3>AI Assistant says “offline knowledge base”</h3>
+          <p>No external AI provider is configured on the server, so the assistant answers from its built-in knowledge base. This is expected behaviour, not an error.</p>
+          <h3>Report a security issue</h3>
+          <p>Follow SECURITY.md in the repository — please do not open public issues for vulnerabilities.</p>
+          <h3>Contributing</h3>
+          <p>See CONTRIBUTING.md and CODE_OF_CONDUCT.md in the repository.</p>
+        </div>
+      </section>
+    </main>
+
+    <nav id="bottom-nav" class="only-mobile" aria-label="Mobile navigation"></nav>
+  </div>
+</div>
+
+<div id="toast-root" aria-live="polite"></div>
+<div id="confirm-root"></div>
+
+<script src="/static/js/i18n.js"></script>
+<script src="/static/js/app.js"></script>
+</body>
+</html>
